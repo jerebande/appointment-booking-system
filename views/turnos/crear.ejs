@@ -1,0 +1,260 @@
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3rem; max-width: 100%; overflow-x: hidden;">
+
+    <!-- Header de página -->
+    <div style="margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <a href="/dashboard" style="
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px;
+            background: white;
+            border: 1px solid rgba(194,122,46,0.2);
+            border-radius: 10px;
+            color: var(--primary);
+            text-decoration: none;
+            transition: all 0.2s;
+        " onmouseover="this.style.background='var(--primary)';this.style.color='white';"
+           onmouseout="this.style.background='white';this.style.color='var(--primary)';">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div>
+            <h2 style="margin: 0; font-size: 1.5rem;">Nuevo Turno</h2>
+            <p style="margin: 0; color: var(--gray); font-size: 0.9rem;">Completá los datos para agendar tu cita</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; max-width: 640px; margin: 0 auto;">
+        <div class="card" style="border: 1px solid rgba(194,122,46,0.12);">
+            <div class="card-header" style="border-bottom: 1px solid rgba(194,122,46,0.1);">
+                <h2 style="font-size: 1.3rem;">
+                    <i class="fas fa-calendar-plus" style="color: var(--primary);"></i>
+                    Reservar Turno
+                </h2>
+
+            </div>
+            <div class="card-body">
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <div class="alert alert-error">
+                        <i class="fas fa-exclamation-circle"></i> <%= error %>
+                    </div>
+                <% } %>
+                <% if (typeof success !== 'undefined' && success) { %>
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> <%= success %>
+                    </div>
+                <% } %>
+
+                <form action="/turnos/crear" method="POST">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-user" style="color: var(--primary);"></i>
+                            Nombre completo *
+                        </label>
+                        <input type="text" name="nombre_cliente" required placeholder="Ingresá tu nombre completo">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-calendar" style="color: var(--primary);"></i>
+                            Fecha *
+                        </label>
+                        <input type="date" name="fecha" id="fecha" required>
+                        <small style="color: var(--gray);">Seleccioná una fecha disponible</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-clock" style="color: var(--primary);"></i>
+                            Horario disponible *
+                        </label>
+                        <div class="horarios-grid" id="horariosGrid">
+                            <div style="text-align:center; padding:1rem; color:var(--gray);">
+                                <i class="fas fa-spinner fa-spin"></i> Cargando horarios...
+                            </div>
+                        </div>
+                        <input type="hidden" name="hora" id="horaSeleccionada" required>
+                        <small style="color: var(--gray);">Hacé clic en un horario disponible</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fab fa-whatsapp" style="color: var(--primary);"></i>
+                            Teléfono WhatsApp
+                            <span style="color: var(--gray); font-weight: 400;">(opcional)</span>
+                        </label>
+                        <input type="tel" name="telefono" placeholder="Ej: 549123456789">
+                        <small style="color: var(--gray);">Para recibir confirmación por WhatsApp</small>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1.75rem; flex-wrap: wrap;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1; min-width: 160px; font-size: 1rem; padding: 0.85rem;">
+                            <i class="fas fa-check"></i> Confirmar Turno
+                        </button>
+                        <a href="/dashboard" class="btn" style="background: var(--light); color: var(--dark); border: 1px solid rgba(0,0,0,0.1); min-width: 120px; justify-content: center;">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Fecha mínima = hoy
+    const hoy = new Date().toISOString().split('T')[0];
+    const fechaInput = document.getElementById('fecha');
+    fechaInput.min = hoy;
+
+    // Obtener horarios disponibles según configuración del negocio
+    async function cargarHorariosDisponibles(fecha) {
+        if (!fecha) return;
+        
+        const horariosGrid = document.getElementById('horariosGrid');
+        horariosGrid.innerHTML = '<div style="text-align:center; padding:1rem; color:var(--gray);"><i class="fas fa-spinner fa-spin"></i> Cargando horarios...</div>';
+        
+        try {
+            // Primero obtener los horarios base según configuración del negocio
+            const responseConfig = await fetch(`/turnos/horarios-disponibles?fecha=${fecha}`);
+            const dataConfig = await responseConfig.json();
+            
+            if (!dataConfig.success) {
+                horariosGrid.innerHTML = '<div style="text-align:center; padding:1rem; color:var(--danger);">Error al cargar la configuración</div>';
+                return;
+            }
+            
+            const horariosBase = dataConfig.horarios;
+            const esFeriado = Boolean(dataConfig.esFeriado);
+            
+            // Luego obtener los horarios ocupados
+            const responseOcupados = await fetch(`/turnos/ocupados?fecha=${fecha}`);
+            const dataOcupados = await responseOcupados.json();
+            
+            const horariosOcupados = dataOcupados.success ? dataOcupados.ocupados : [];
+            
+            // Limpiar y actualizar botones de horarios
+            horariosGrid.innerHTML = '';
+            
+            if (horariosBase.length === 0) {
+                const mensaje = esFeriado
+                    ? 'El negocio está cerrado por feriado. Seleccioná otra fecha.'
+                    : 'El negocio no abre este día. Seleccioná otra fecha.';
+                horariosGrid.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--gray);"><i class="fas fa-store-slash"></i><br>${mensaje}</div>`;
+                document.getElementById('horaSeleccionada').value = '';
+                return;
+            }
+            
+            horariosBase.forEach(hora => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'horario-btn';
+                btn.dataset.hora = hora;
+                btn.textContent = hora;
+                
+                if (horariosOcupados.includes(hora)) {
+                    btn.classList.add('ocupado');
+                    btn.disabled = true;
+                    btn.title = 'Horario ocupado';
+                }
+                
+                btn.addEventListener('click', function() {
+                    if (this.disabled) return;
+                    document.querySelectorAll('.horario-btn').forEach(b => b.classList.remove('btn-primary'));
+                    this.classList.add('btn-primary');
+                    document.getElementById('horaSeleccionada').value = this.dataset.hora;
+                });
+                
+                horariosGrid.appendChild(btn);
+            });
+            
+        } catch (error) {
+            console.error('Error:', error);
+            horariosGrid.innerHTML = '<div style="text-align:center; padding:1rem; color:var(--danger);">Error al cargar los horarios</div>';
+        }
+    }
+
+    // Al cambiar la fecha
+    fechaInput.addEventListener('change', function() {
+        const fecha = this.value;
+        if (fecha) {
+            cargarHorariosDisponibles(fecha);
+            // Resetear hora seleccionada
+            document.getElementById('horaSeleccionada').value = '';
+        }
+    });
+    
+    // Validar antes de enviar
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const horaSeleccionada = document.getElementById('horaSeleccionada').value;
+        if (!horaSeleccionada) {
+            e.preventDefault();
+            alert('Por favor, seleccioná un horario disponible');
+        }
+    });
+    
+    // Cargar horarios iniciales para hoy
+    const fechaInicial = fechaInput.value || hoy;
+    if (fechaInicial) {
+        cargarHorariosDisponibles(fechaInicial);
+    }
+</script>
+
+<style>
+    /* Eliminar scroll horizontal */
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden !important;
+    }
+    
+    .container {
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+    }
+    
+    .horarios-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+    
+    .horario-btn {
+        padding: 0.75rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 2px solid transparent;
+        border-radius: var(--border-radius-sm);
+        cursor: pointer;
+        transition: var(--transition);
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .horario-btn:hover:not(.ocupado):not(.btn-primary) {
+        background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+        color: var(--white);
+        transform: scale(1.02);
+    }
+    
+    .horario-btn.btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: var(--white);
+        border-color: var(--primary);
+    }
+    
+    .horario-btn.ocupado {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        color: var(--white);
+        cursor: not-allowed;
+        opacity: 0.6;
+        text-decoration: line-through;
+    }
+    
+    @media (max-width: 480px) {
+        .horarios-grid {
+            grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+            gap: 0.5rem;
+        }
+        .horario-btn {
+            padding: 0.5rem;
+            font-size: 0.8rem;
+        }
+    }
+</style>

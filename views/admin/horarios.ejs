@@ -1,0 +1,320 @@
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3rem;">
+
+    <!-- Header -->
+    <div style="margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.4rem;">
+            <div style="
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 38px; height: 38px;
+                background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+                border-radius: 10px;
+            ">
+                <i class="fas fa-clock" style="color: white; font-size: 1rem;"></i>
+            </div>
+            <h2 style="margin: 0; font-size: 1.6rem;">Horarios de Atención</h2>
+            <span style="background: rgba(194,122,46,0.15); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 0.25em 0.8em; border-radius: 50px;">ADMIN</span>
+        </div>
+        <p style="color: var(--gray); font-size: 0.9rem; margin: 0 0 0 50px;">Configurá los días y rangos horarios en los que se pueden agendar turnos</p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
+    <% } %>
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div>
+    <% } %>
+
+    <!-- Tabs de navegación principal -->
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid rgba(194,122,46,0.15); overflow-x: auto;">
+        <a href="/admin/turnos" style="text-decoration: none; padding: 0.75rem 1.5rem; font-weight: 600; color: var(--gray); white-space: nowrap;">
+            <i class="fas fa-calendar"></i> Turnos
+        </a>
+        <a href="/admin/config" style="text-decoration: none; padding: 0.75rem 1.5rem; font-weight: 600; color: var(--gray); white-space: nowrap;">
+            <i class="fas fa-store"></i> Datos del Negocio
+        </a>
+        <a href="/admin/horarios" style="text-decoration: none; padding: 0.75rem 1.5rem; font-weight: 600; white-space: nowrap; color: var(--primary); border-bottom: 3px solid var(--primary);">
+            <i class="fas fa-clock"></i> Horarios
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem; max-width: 800px; margin: 0 auto;">
+
+        <!-- Configuración de Horarios por Día -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-calendar-week"></i> Horarios de Atención por Día</h3>
+            </div>
+            <div class="card-body">
+                <p style="margin-bottom: 1rem; color: var(--gray); font-size: 0.85rem;">
+                    <i class="fas fa-info-circle"></i> Activá los días que el negocio atiende y configurá los horarios.
+                    Podés tener múltiples horarios por día (ej: mañana y tarde).
+                </p>
+
+                <div style="margin-bottom: 1.25rem; padding: 1rem; background: rgba(194,122,46,0.08); border-radius: var(--border-radius);">
+                    <label for="feriadosInput" style="display: block; font-weight: 700; margin-bottom: 0.5rem; color: var(--primary);">
+                        <i class="fas fa-calendar-times"></i> Días feriados (cerrados siempre)
+                    </label>
+                    <textarea id="feriadosInput" rows="5" style="width: 100%; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 0.7rem; font-family: inherit; resize: vertical;"> <%= Array.isArray(config.feriados) ? config.feriados.join('\n') : '' %></textarea>
+                    <small style="display: block; margin-top: 0.4rem; color: var(--gray);">Ingresá una fecha por línea en formato YYYY-MM-DD. Estas fechas aparecerán como cerradas en la reserva de turnos.</small>
+                </div>
+
+                <form id="horariosForm">
+                    <% const dias = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo']; %>
+                    <% const diasNombre = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' }; %>
+
+                    <% dias.forEach(dia => { %>
+                        <% const diaConfig = config.horarios && config.horarios[dia] ? config.horarios[dia] : { abierto: false, horarios: [] }; %>
+                        <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--light); border-radius: var(--border-radius);">
+                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                    <input type="checkbox" class="dia-abierto" data-dia="<%= dia %>" <%= diaConfig.abierto ? 'checked' : '' %>>
+                                    <strong style="min-width: 100px;"><%= diasNombre[dia] %></strong>
+                                </label>
+                                <% if (dia === 'domingo') { %>
+                                    <small style="color: var(--gray);">(Domingo generalmente cerrado)</small>
+                                <% } %>
+                            </div>
+                            <% if (diaConfig.abierto) { %>
+                                <div class="horarios-rangos" id="rangos-<%= dia %>">
+                            <% } else { %>
+                                <div class="horarios-rangos" id="rangos-<%= dia %>" style="display: none;">
+                            <% } %>
+                                <div class="rangos-container" id="container-<%= dia %>">
+                                    <% if (diaConfig.horarios && diaConfig.horarios.length > 0) { %>
+                                        <% diaConfig.horarios.forEach((rango, idx) => { %>
+                                            <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; flex-wrap: wrap;">
+                                                <input type="time" class="hora-desde" value="<%= rango.desde %>" style="width: 100px;">
+                                                <span>a</span>
+                                                <input type="time" class="hora-hasta" value="<%= rango.hasta %>" style="width: 100px;">
+                                                <button type="button" class="btn-eliminar-rango" style="background: none; border: none; color: var(--danger); cursor: pointer; padding: 0.5rem;">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        <% }); %>
+                                    <% } else { %>
+                                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; flex-wrap: wrap;">
+                                            <input type="time" class="hora-desde" value="09:00" style="width: 100px;">
+                                            <span>a</span>
+                                            <input type="time" class="hora-hasta" value="20:00" style="width: 100px;">
+                                            <button type="button" class="btn-eliminar-rango" style="background: none; border: none; color: var(--danger); cursor: pointer; padding: 0.5rem;">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    <% } %>
+                                </div>
+                                <button type="button" class="btn-agregar-rango" data-dia="<%= dia %>" style="margin-top: 0.5rem; padding: 0.35rem 0.75rem; font-size: 0.8rem; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer;">
+                                    <i class="fas fa-plus"></i> Agregar otro horario
+                                </button>
+                                <small style="display: block; margin-top: 0.5rem; color: var(--gray); font-size: 0.7rem;">
+                                    Ej: 09:00 a 13:00 (mañana) y 15:00 a 20:00 (tarde)
+                                </small>
+                            </div>
+                        </div>
+                    <% }); %>
+
+                    <button type="button" id="guardarHorarios" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> Guardar Horarios
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Vista previa de horarios -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-eye"></i> Vista Previa de Horarios</h3>
+            </div>
+            <div class="card-body">
+                <div id="vistaPrevia" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <p>Cargando vista previa...</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // ===== HORARIOS: mostrar/ocultar rangos =====
+    document.querySelectorAll('.dia-abierto').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const dia = this.dataset.dia;
+            const rangosDiv = document.getElementById(`rangos-${dia}`);
+            rangosDiv.style.display = this.checked ? 'block' : 'none';
+            actualizarVistaPrevia();
+        });
+    });
+
+    // Agregar nuevo rango de horario
+    document.querySelectorAll('.btn-agregar-rango').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const dia = this.dataset.dia;
+            const container = document.getElementById(`container-${dia}`);
+            const nuevoRango = document.createElement('div');
+            nuevoRango.style.display = 'flex';
+            nuevoRango.style.gap = '0.5rem';
+            nuevoRango.style.marginBottom = '0.5rem';
+            nuevoRango.style.alignItems = 'center';
+            nuevoRango.style.flexWrap = 'wrap';
+            nuevoRango.innerHTML = `
+                <input type="time" class="hora-desde" value="09:00" style="width: 100px;">
+                <span>a</span>
+                <input type="time" class="hora-hasta" value="20:00" style="width: 100px;">
+                <button type="button" class="btn-eliminar-rango" style="background: none; border: none; color: var(--danger); cursor: pointer; padding: 0.5rem;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(nuevoRango);
+
+            nuevoRango.querySelector('.btn-eliminar-rango').addEventListener('click', function() {
+                nuevoRango.remove();
+                actualizarVistaPrevia();
+            });
+
+            nuevoRango.querySelectorAll('input').forEach(input => {
+                input.addEventListener('change', () => actualizarVistaPrevia());
+            });
+
+            actualizarVistaPrevia();
+        });
+    });
+
+    // Eliminar rango de horario (eventos para los existentes)
+    document.querySelectorAll('.btn-eliminar-rango').forEach(btn => {
+        btn.addEventListener('click', function() {
+            this.closest('div').remove();
+            actualizarVistaPrevia();
+        });
+    });
+
+    // Agregar eventos a los inputs existentes
+    document.querySelectorAll('.hora-desde, .hora-hasta').forEach(input => {
+        input.addEventListener('change', () => actualizarVistaPrevia());
+    });
+
+    // Actualizar vista previa
+    function actualizarVistaPrevia() {
+        const dias = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+        const diasNombre = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
+
+        let html = '';
+
+        dias.forEach(dia => {
+            const abierto = document.querySelector(`.dia-abierto[data-dia="${dia}"]`).checked;
+            let horariosTexto = '';
+
+            if (abierto) {
+                const rangos = document.querySelectorAll(`#container-${dia} > div`);
+                const horarios = [];
+                rangos.forEach(rango => {
+                    const desde = rango.querySelector('.hora-desde').value;
+                    const hasta = rango.querySelector('.hora-hasta').value;
+                    if (desde && hasta && desde < hasta) {
+                        horarios.push(`${desde} - ${hasta}`);
+                    }
+                });
+                horariosTexto = horarios.length > 0 ? horarios.join(' y ') : 'Sin horarios configurados';
+            } else {
+                horariosTexto = 'Cerrado';
+            }
+
+            html += `
+                <div style="padding: 0.75rem; background: var(--light); border-radius: 8px;">
+                    <strong style="color: var(--primary);">${diasNombre[dia]}</strong>
+                    <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--gray);">${horariosTexto}</p>
+                </div>
+            `;
+        });
+
+        document.getElementById('vistaPrevia').innerHTML = html;
+    }
+
+    // Guardar todos los horarios
+    document.getElementById('guardarHorarios').addEventListener('click', async function() {
+        const horarios = {};
+        const dias = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+
+        dias.forEach(dia => {
+            const abierto = document.querySelector(`.dia-abierto[data-dia="${dia}"]`).checked;
+            const horariosRango = [];
+
+            if (abierto) {
+                const rangos = document.querySelectorAll(`#container-${dia} > div`);
+                rangos.forEach(rango => {
+                    const desde = rango.querySelector('.hora-desde').value;
+                    const hasta = rango.querySelector('.hora-hasta').value;
+                    if (desde && hasta && desde < hasta) {
+                        horariosRango.push({ desde, hasta });
+                    }
+                });
+            }
+
+            horarios[dia] = {
+                abierto: abierto,
+                horarios: horariosRango
+            };
+        });
+
+        const feriados = document.getElementById('feriadosInput').value
+            .split(/\r?\n/)
+            .map(item => item.trim())
+            .filter(Boolean);
+
+        try {
+            const response = await fetch('/admin/config/horarios', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ horarios, feriados })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                mostrarMensajeLocal('✓ Horarios guardados correctamente', 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                mostrarMensajeLocal('✗ Error al guardar horarios: ' + (data.error || 'Error desconocido'), 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            mostrarMensajeLocal('✗ Error al guardar horarios', 'error');
+        }
+    });
+
+    function mostrarMensajeLocal(mensaje, tipo) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${tipo}`;
+        alertDiv.innerHTML = `<i class="fas ${tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${mensaje}`;
+        const container = document.querySelector('.container');
+        container.insertBefore(alertDiv, container.firstChild);
+        setTimeout(() => alertDiv.remove(), 3000);
+    }
+
+    // Inicializar vista previa
+    actualizarVistaPrevia();
+</script>
+
+<style>
+    .horarios-rangos {
+        transition: all 0.3s ease;
+    }
+
+    .btn-agregar-rango:hover {
+        opacity: 0.9;
+        transform: scale(1.02);
+    }
+
+    input[type="time"] {
+        padding: 0.5rem;
+        border: 1px solid rgba(194,122,46,0.2);
+        border-radius: 5px;
+        font-family: monospace;
+    }
+
+    @media (max-width: 640px) {
+        .horarios-rangos input[type="time"] {
+            width: 80px !important;
+            font-size: 0.75rem;
+        }
+    }
+</style>

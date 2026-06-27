@@ -1,0 +1,19 @@
+{
+  "name": "barber",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "jeremias",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "r"
+  },
+  "dependencies": {
+    "ejs": "^5.0.2",
+    "express": "^5.2.1",
+    "express-ejs-layouts": "^2.5.1",
+    "multer": "^2.1.1",
+    "nodemon": "^3.1.14"
+  }
+}

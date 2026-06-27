@@ -1,0 +1,89 @@
+<div class="container">
+    <div style="display: flex; justify-content: center; align-items: center; min-height: 80vh; padding: 2rem 0;">
+        <div style="max-width: 480px; width: 100%;">
+
+            <!-- Logo / marca superior -->
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <% if (negocio && negocio.logo) { %>
+                    <img src="<%= negocio.logo %>" alt="<%= negocio.nombre %>"
+                        style="height: <%= negocio.logo_size || 72 %>px; width: auto; max-width: 200px; object-fit: contain; border-radius: 16px; margin-bottom: 0; display: block; margin-left: auto; margin-right: auto; box-shadow: 0 8px 25px rgba(194,122,46,0.2);">
+                <% } else { %>
+                    <div style="
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 70px; height: 70px;
+                        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                        border-radius: 20px;
+                        margin-bottom: 1rem;
+                        box-shadow: 0 8px 25px rgba(194,122,46,0.35);
+                    ">
+                        <i class="fas fa-user-plus" style="font-size: 2rem; color: white;"></i>
+                    </div>
+                    <h1 style="font-size: 1.1rem; font-weight: 500; color: var(--gray); letter-spacing: 2px; text-transform: uppercase;">
+                        <%= negocio.nombre %>
+                    </h1>
+                <% } %>
+            </div>
+
+            <div class="card" style="border: 1px solid rgba(194,122,46,0.15); box-shadow: 0 20px 50px rgba(0,0,0,0.08);">
+                <div class="card-header" style="border-bottom: 1px solid rgba(194,122,46,0.1); text-align: center;">
+                    <h2 style="font-size: 1.5rem; margin: 0;">
+                        Crear cuenta
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="alert alert-error">
+                            <i class="fas fa-exclamation-circle"></i> <%= error %>
+                        </div>
+                    <% } %>
+
+                    <form action="/register" method="POST">
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-user" style="color: var(--primary);"></i>
+                                Nombre completo
+                            </label>
+                            <input type="text" name="nombre" required placeholder="Tu nombre y apellido" autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-envelope" style="color: var(--primary);"></i>
+                                Correo Electrónico
+                            </label>
+                            <input type="email" name="email" required placeholder="tu@email.com" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-lock" style="color: var(--primary);"></i>
+                                Contraseña
+                            </label>
+                            <input type="password" name="password" required placeholder="••••••••" autocomplete="new-password">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-lock" style="color: var(--primary);"></i>
+                                Confirmar contraseña
+                            </label>
+                            <input type="password" name="confirm_password" required placeholder="••••••••" autocomplete="new-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 0.85rem; margin-top: 0.5rem;">
+                            <i class="fas fa-user-check"></i> Crear cuenta
+                        </button>
+                    </form>
+
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <div style="height: 1px; background: linear-gradient(90deg, transparent, rgba(194,122,46,0.2), transparent); margin-bottom: 1.25rem;"></div>
+                        <p style="color: var(--gray); font-size: 0.9rem;">
+                            ¿Ya tenés cuenta?
+                            <a href="/login" style="color: var(--primary); font-weight: 600; text-decoration: none;">
+                                Iniciá sesión
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

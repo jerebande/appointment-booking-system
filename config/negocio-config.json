@@ -1,0 +1,107 @@
+{
+  "nombre": "peluqueria david",
+  "direccion": "frias 118",
+  "telefono": "54 9 2346 53-3182",
+  "email": "barberia@example.com",
+  "whatsappNumber": "54 9 2346 53-3182",
+  "logo": null,
+  "logo_size": 50,
+  "intervalo_minutos": 120,
+  "dias_disponibles": [
+    "lunes",
+    "martes",
+    "miercoles",
+    "jueves",
+    "viernes",
+    "sabado"
+  ],
+  "feriados": [],
+  "horarios": {
+    "lunes": {
+      "abierto": true,
+      "horarios": [
+        {
+          "desde": "09:00",
+          "hasta": "20:00"
+        }
+      ]
+    },
+    "martes": {
+      "abierto": true,
+      "horarios": [
+        {
+          "desde": "09:00",
+          "hasta": "20:00"
+        }
+      ]
+    },
+    "miercoles": {
+      "abierto": true,
+      "horarios": [
+        {
+          "desde": "09:00",
+          "hasta": "20:00"
+        }
+      ]
+    },
+    "jueves": {
+      "abierto": true,
+      "horarios": [
+        {
+          "desde": "09:00",
+          "hasta": "20:00"
+        }
+      ]
+    },
+    "viernes": {
+      "abierto": true,
+      "horarios": [
+        {
+          "desde": "09:00",
+          "hasta": "20:00"
+        }
+      ]
+    },
+    "sabado": {
+      "abierto": true,
+      "horarios": [
+        {
+          "desde": "09:00",
+          "hasta": "20:00"
+        }
+      ]
+    },
+    "domingo": {
+      "abierto": false,
+      "horarios": []
+    }
+  },
+  "horario": {
+    "lunes": "09:00 - 20:00",
+    "martes": "09:00 - 20:00",
+    "miercoles": "09:00 - 20:00",
+    "jueves": "09:00 - 20:00",
+    "viernes": "09:00 - 20:00",
+    "sabado": "09:00 - 20:00",
+    "domingo": "Cerrado"
+  },
+  "industry": "barberia",
+  "theme": {
+    "primary": "#c27a2e",
+    "primaryDark": "#a05f1e",
+    "primaryLight": "#e8a35e",
+    "accent": "#2c2c2c"
+  },
+  "industry_icons": {
+    "nav_icon": "fas fa-cut",
+    "stats_icon_1": "fas fa-cut",
+    "stats_icon_2": "fas fa-star",
+    "stats_icon_3": "fas fa-shield-alt"
+  },
+  "stat_calificacion": "4.7",
+  "stat_calidad": "Pro",
+  "stat_calidad_label": "Calidad garantizada",
+  "stat_atencion_icono": "fas fa-cut",
+  "stat_calificacion_icono": "fas fa-star",
+  "stat_calidad_icono": "fas fa-shield-alt"
+}

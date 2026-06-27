@@ -1,0 +1,453 @@
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3rem;">
+
+    <!-- Hero de bienvenida -->
+    <div style="
+        background: linear-gradient(135deg, var(--dark) 0%, #2c2008 100%);
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(194,122,46,0.2);
+    ">
+        <div style="
+            position: absolute;
+            right: -40px; top: -40px;
+            width: 220px; height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(194,122,46,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        "></div>
+        <div style="
+            position: absolute;
+            right: 2rem; bottom: -1rem;
+            font-size: 8rem;
+            color: rgba(194,122,46,0.06);
+            pointer-events: none;
+            line-height: 1;
+        "><i class="<%= negocio.industry_icons?.nav_icon || 'fas fa-cut' %>"></i></div>
+
+        <div style="position: relative; z-index: 1;">
+            <p style="color: var(--primary); font-size: 0.85rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem;">
+                Bienvenido de vuelta
+            </p>
+            <h1 style="color: white; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; margin-bottom: 0.5rem;">
+                <%= user.nombre %> <% if (user.rol === 'admin') { %><span style="font-size: 0.7em; background: rgba(194,122,46,0.2); color: var(--primary); padding: 0.2em 0.7em; border-radius: 50px; font-weight: 600; letter-spacing: 1px; vertical-align: middle;">ADMIN</span><% } %>
+            </h1>
+            <p style="color: rgba(255,255,255,0.5); font-size: 0.95rem;">
+                <i class="fas fa-store" style="color: var(--primary-light);"></i> <%= negocio.nombre %>
+            </p>
+        </div>
+    </div>
+
+    <%
+        var atencionTexto = '24/7';
+        try {
+            if (negocio && negocio.horarios) {
+                var diasSemana = ['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
+                var diasAbiertos = diasSemana.filter(function(d) {
+                    var dc = negocio.horarios[d];
+                    return dc && dc.abierto && dc.horarios && dc.horarios.length > 0;
+                });
+                if (diasAbiertos.length > 0) {
+                    var contarDesde = {}, contarHasta = {};
+                    diasAbiertos.forEach(function(d) {
+                        negocio.horarios[d].horarios.forEach(function(r) {
+                            if (r.desde) contarDesde[r.desde] = (contarDesde[r.desde] || 0) + 1;
+                            if (r.hasta) contarHasta[r.hasta] = (contarHasta[r.hasta] || 0) + 1;
+                        });
+                    });
+                    var minDesde = Object.keys(contarDesde).sort(function(a,b){ return contarDesde[b]-contarDesde[a] || a.localeCompare(b); })[0];
+                    var maxHasta = Object.keys(contarHasta).sort(function(a,b){ return contarHasta[b]-contarHasta[a] || b.localeCompare(a); })[0];
+
+                    var diasNombres = {
+                        lunes:'Lun', martes:'Mar', miercoles:'Mié',
+                        jueves:'Jue', viernes:'Vie', sabado:'Sáb', domingo:'Dom'
+                    };
+                    var semana = ['lunes','martes','miercoles','jueves','viernes'];
+                    var esSoloSemana = diasAbiertos.length === 5 && semana.every(function(d){ return diasAbiertos.indexOf(d) >= 0; });
+                    var esSemanaYSabado = diasAbiertos.length === 6 && ['lunes','martes','miercoles','jueves','viernes','sabado'].every(function(d){ return diasAbiertos.indexOf(d) >= 0; });
+
+                    var diasLabel;
+                    if (esSoloSemana) {
+                        diasLabel = 'Lun – Vie';
+                    } else if (esSemanaYSabado) {
+                        diasLabel = 'Lun – Sáb';
+                    } else if (diasAbiertos.length === 7) {
+                        diasLabel = 'Todos los días';
+                    } else if (diasAbiertos.length === 1) {
+                        diasLabel = diasNombres[diasAbiertos[0]];
+                    } else {
+                        diasLabel = diasAbiertos.map(function(d){ return diasNombres[d]; }).join(' · ');
+                    }
+
+                    atencionTexto = diasLabel + '\n' + minDesde + ' – ' + maxHasta;
+                }
+            }
+        } catch(e) {}
+
+        var atencionLineas = atencionTexto.split('\n');
+        var atencionDias   = atencionLineas[0];
+        var atencionHoras  = atencionLineas[1] || '';
+
+        var statCalificacion = (negocio && negocio.stat_calificacion) ? negocio.stat_calificacion : '4.9';
+        var statCalidad      = (negocio && negocio.stat_calidad)      ? negocio.stat_calidad      : 'Pro';
+        var statCalidadLabel = (negocio && negocio.stat_calidad_label) ? negocio.stat_calidad_label : 'Calidad garantizada';
+        
+        var statAtencionIcono = (negocio && negocio.stat_atencion_icono) ? negocio.stat_atencion_icono : (negocio.industry_icons?.stats_icon_1 || 'fas fa-cut');
+        var statCalificacionIcono = (negocio && negocio.stat_calificacion_icono) ? negocio.stat_calificacion_icono : (negocio.industry_icons?.stats_icon_2 || 'fas fa-star');
+        var statCalidadIcono = (negocio && negocio.stat_calidad_icono) ? negocio.stat_calidad_icono : (negocio.industry_icons?.stats_icon_3 || 'fas fa-shield-alt');
+    %>
+
+    <!-- Stats rápidas -->
+    <div class="dashboard-stats" style="margin-bottom: 2rem; position: relative; align-items: stretch;">
+
+        <div class="stat-card" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;" id="cardAtencion">
+            <% if (user.rol === 'admin') { %>
+                <button onclick="abrirEditStat('atencion')" title="Editar ícono de atención"
+                   style="position:absolute; top:0.6rem; right:0.6rem; background:none; border:none; color:var(--primary); opacity:0.5; font-size:0.75rem; cursor:pointer; transition:opacity 0.2s; padding:0;"
+                   onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
+                    <i class="fas fa-pen"></i>
+                </button>
+            <% } %>
+            <div style="height:2.8rem; display:flex; align-items:center; justify-content:center;">
+                <i class="<%= statAtencionIcono %>" id="iconoAtencion" style="font-size:2rem;"></i>
+            </div>
+            <div style="height:4rem; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <div class="stat-number" style="font-size: 2.5rem; line-height: 1.1; text-align:center; margin:0;">
+                    <span style="font-size: 0.62em; font-weight: 800; display:block; line-height:1.2;"><%= atencionDias %></span>
+                    <% if (atencionHoras) { %>
+                        <span style="font-size: 0.4em; font-weight: 600; opacity: 0.85; display:block; line-height:1.3;"><%= atencionHoras %></span>
+                    <% } %>
+                </div>
+            </div>
+            <div style="height:1.5rem; display:flex; align-items:center; justify-content:center;">
+                <div class="stat-label" style="margin:0;">Atención</div>
+            </div>
+        </div>
+
+        <div class="stat-card" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;" id="cardCalificacion">
+            <% if (user.rol === 'admin') { %>
+                <button onclick="abrirEditStat('calificacion')" title="Editar calificación"
+                   style="position:absolute; top:0.6rem; right:0.6rem; background:none; border:none; color:var(--primary); opacity:0.5; font-size:0.75rem; cursor:pointer; transition:opacity 0.2s; padding:0;"
+                   onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
+                    <i class="fas fa-pen"></i>
+                </button>
+            <% } %>
+            <div style="height:2.8rem; display:flex; align-items:center; justify-content:center;">
+                <i class="<%= statCalificacionIcono %>" id="iconoCalificacion" style="font-size:2rem;"></i>
+            </div>
+            <div style="height:4rem; display:flex; align-items:center; justify-content:center;">
+                <div class="stat-number" style="margin:0;" id="dispCalificacion">★ <%= statCalificacion %></div>
+            </div>
+            <div style="height:1.5rem; display:flex; align-items:center; justify-content:center;">
+                <div class="stat-label" style="margin:0;">Calificación</div>
+            </div>
+        </div>
+
+        <div class="stat-card" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;" id="cardCalidad">
+            <% if (user.rol === 'admin') { %>
+                <button onclick="abrirEditStat('calidad')" title="Editar calidad"
+                   style="position:absolute; top:0.6rem; right:0.6rem; background:none; border:none; color:var(--primary); opacity:0.5; font-size:0.75rem; cursor:pointer; transition:opacity 0.2s; padding:0;"
+                   onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
+                    <i class="fas fa-pen"></i>
+                </button>
+            <% } %>
+            <div style="height:2.8rem; display:flex; align-items:center; justify-content:center;">
+                <i class="<%= statCalidadIcono %>" id="iconoCalidad" style="font-size:2rem;"></i>
+            </div>
+            <div style="height:4rem; display:flex; align-items:center; justify-content:center;">
+                <div class="stat-number" style="margin:0;" id="dispCalidad"><%= statCalidad %></div>
+            </div>
+            <div style="height:1.5rem; display:flex; align-items:center; justify-content:center;">
+                <div class="stat-label" style="margin:0;" id="dispCalidadLabel"><%= statCalidadLabel %></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de edición inline (solo admin) -->
+    <% if (user.rol === 'admin') { %>
+    <div id="modalEditStat" style="
+        display: none;
+        position: fixed; inset: 0; z-index: 9999;
+        background: rgba(0,0,0,0.45);
+        align-items: center; justify-content: center;
+    ">
+        <div style="
+            background: white; border-radius: 16px;
+            padding: 2rem; width: 90%; max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            position: relative;
+        ">
+            <button onclick="cerrarEditStat()" style="
+                position:absolute; top:1rem; right:1rem;
+                background:none; border:none; font-size:1.1rem;
+                cursor:pointer; color:var(--gray);
+            "><i class="fas fa-times"></i></button>
+
+            <h3 style="margin:0 0 1.25rem; font-size:1.1rem; display:flex; align-items:center; gap:0.5rem;">
+                <i class="fas fa-pen" style="color:var(--primary);"></i>
+                <span id="modalTitulo">Editar</span>
+            </h3>
+
+            <div id="camposCalificacion" style="display:none;">
+                <div class="form-group">
+                    <label><i class="fas fa-star" style="color:var(--primary);"></i> Valor (ej: 4.9)</label>
+                    <input type="text" id="inputCalificacion" placeholder="4.9" maxlength="5"
+                           style="text-align:center; font-size:1.2rem; font-weight:700;">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-icons" style="color:var(--primary);"></i> Ícono <a href="https://fontawesome.com/v6/search?q=star&m=free" target="_blank" style="color:var(--primary); font-size:0.8rem;">(Ver más iconos)</a></label>
+                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <input type="text" id="inputCalificacionIcono" placeholder="fas fa-star" style="flex:1;">
+                        <div id="previewCalificacionIcono" style="font-size:1.5rem; width:40px; text-align:center;"><i class="fas fa-star"></i></div>
+                    </div>
+                    <small>Ejemplos: fas fa-heart, fas fa-thumbs-up, fas fa-crown</small>
+                </div>
+            </div>
+
+            <div id="camposCalidad" style="display:none;">
+                <div class="form-group">
+                    <label><i class="fas fa-shield-alt" style="color:var(--primary);"></i> Título (ej: Pro)</label>
+                    <input type="text" id="inputCalidad" placeholder="Pro" maxlength="20"
+                           style="text-align:center; font-size:1.2rem; font-weight:700;">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-tag" style="color:var(--primary);"></i> Descripción</label>
+                    <input type="text" id="inputCalidadLabel" placeholder="Calidad garantizada" maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-icons" style="color:var(--primary);"></i> Ícono <a href="https://fontawesome.com/v6/search?q=shield&m=free" target="_blank" style="color:var(--primary); font-size:0.8rem;">(Ver más iconos)</a></label>
+                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <input type="text" id="inputCalidadIcono" placeholder="fas fa-shield-alt" style="flex:1;">
+                        <div id="previewCalidadIcono" style="font-size:1.5rem; width:40px; text-align:center;"><i class="fas fa-shield-alt"></i></div>
+                    </div>
+                    <small>Ejemplos: fas fa-gem, fas fa-award, fas fa-medal</small>
+                </div>
+            </div>
+
+            <div id="camposAtencion" style="display:none;">
+                <div class="form-group">
+                    <label><i class="fas fa-icons" style="color:var(--primary);"></i> Ícono <a href="https://fontawesome.com/v6/search?q=clock&m=free" target="_blank" style="color:var(--primary); font-size:0.8rem;">(Ver más iconos)</a></label>
+                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <input type="text" id="inputAtencionIcono" placeholder="fas fa-cut" style="flex:1;">
+                        <div id="previewAtencionIcono" style="font-size:1.5rem; width:40px; text-align:center;"><i class="fas fa-cut"></i></div>
+                    </div>
+                    <small>Ejemplos: fas fa-clock, fas fa-calendar, fas fa-cut, fas fa-scissors</small>
+                </div>
+            </div>
+
+            <div id="modalMsg" style="font-size:0.83rem; text-align:center; margin-bottom:0.75rem; display:none;"></div>
+
+            <button onclick="guardarEditStat()" class="btn btn-primary" style="width:100%;" id="btnGuardarStat">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- Acciones principales -->
+    <div style="margin-bottom: 1rem;">
+        <h3 style="font-size: 1rem; font-weight: 600; color: var(--gray); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.25rem;">
+            Acciones rápidas
+        </h3>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;">
+        <div class="card" style="margin: 0; border: 1px solid rgba(194,122,46,0.12);">
+            <div class="card-body" style="text-align: center; padding: 2.5rem 2rem;">
+                <div style="
+                    display: inline-flex; align-items: center; justify-content: center;
+                    width: 72px; height: 72px;
+                    background: linear-gradient(135deg, rgba(194,122,46,0.12), rgba(194,122,46,0.05));
+                    border-radius: 18px;
+                    margin-bottom: 1.25rem;
+                    border: 1px solid rgba(194,122,46,0.2);
+                ">
+                    <i class="fas fa-calendar-plus" style="font-size: 2rem; color: var(--primary);"></i>
+                </div>
+                <h3 style="margin-bottom: 0.5rem;">Reservar Turno</h3>
+                <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 1.5rem;">Agenda tu cita con nuestros profesionales</p>
+                <a href="/turnos/crear" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-calendar-check"></i> Reservar Ahora
+                </a>
+            </div>
+        </div>
+
+        <div class="card" style="margin: 0; border: 1px solid rgba(194,122,46,0.12);">
+            <div class="card-body" style="text-align: center; padding: 2.5rem 2rem;">
+                <div style="
+                    display: inline-flex; align-items: center; justify-content: center;
+                    width: 72px; height: 72px;
+                    background: linear-gradient(135deg, rgba(194,122,46,0.12), rgba(194,122,46,0.05));
+                    border-radius: 18px;
+                    margin-bottom: 1.25rem;
+                    border: 1px solid rgba(194,122,46,0.2);
+                ">
+                    <i class="fas fa-list-alt" style="font-size: 2rem; color: var(--primary);"></i>
+                </div>
+                <h3 style="margin-bottom: 0.5rem;">Mis Turnos</h3>
+                <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 1.5rem;">Revisá y gestioná tus turnos agendados</p>
+                <a href="/mis-turnos" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-eye"></i> Ver Turnos
+                </a>
+            </div>
+        </div>
+
+        <% if (user.rol === 'admin') { %>
+        <div class="card" style="margin: 0; border: 1px solid rgba(194,122,46,0.2); background: linear-gradient(135deg, #fff9f2, #fffdf9);">
+            <div class="card-body" style="text-align: center; padding: 2.5rem 2rem;">
+                <div style="
+                    display: inline-flex; align-items: center; justify-content: center;
+                    width: 72px; height: 72px;
+                    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+                    border-radius: 18px;
+                    margin-bottom: 1.25rem;
+                    box-shadow: 0 6px 20px rgba(194,122,46,0.3);
+                ">
+                    <i class="fas fa-chart-line" style="font-size: 2rem; color: white;"></i>
+                </div>
+                <h3 style="margin-bottom: 0.5rem;">Panel Admin</h3>
+                <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 1.5rem;">Gestioná todos los turnos del negocio</p>
+                <a href="/admin/turnos" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-cog"></i> Administrar
+                </a>
+            </div>
+        </div>
+        <% } %>
+    </div>
+    
+    <% if (user.rol === 'admin') { %>
+    <div style="text-align: center; margin-top: 2rem; font-size: 0.75rem; color: var(--gray);">
+        <i class="fas fa-icons"></i> Iconos por <a href="https://fontawesome.com/v6/search?m=free" target="_blank" style="color: var(--primary);">FontAwesome</a>
+    </div>
+    <% } %>
+</div>
+
+<% if (user.rol === 'admin') { %>
+<script>
+    var statActual = null;
+
+    function abrirEditStat(cual) {
+        statActual = cual;
+        var modal = document.getElementById('modalEditStat');
+        document.getElementById('camposCalificacion').style.display = 'none';
+        document.getElementById('camposCalidad').style.display = 'none';
+        document.getElementById('camposAtencion').style.display = 'none';
+        document.getElementById('modalMsg').style.display = 'none';
+
+        if (cual === 'calificacion') {
+            document.getElementById('modalTitulo').textContent = 'Editar Calificación';
+            document.getElementById('camposCalificacion').style.display = 'block';
+            var val = document.getElementById('dispCalificacion').textContent.replace('★','').trim();
+            document.getElementById('inputCalificacion').value = val;
+            var iconoActual = document.querySelector('#cardCalificacion i:first-child').className;
+            document.getElementById('inputCalificacionIcono').value = iconoActual;
+            actualizarPreviewIcono('calificacion');
+        } else if (cual === 'calidad') {
+            document.getElementById('modalTitulo').textContent = 'Editar Calidad';
+            document.getElementById('camposCalidad').style.display = 'block';
+            document.getElementById('inputCalidad').value = document.getElementById('dispCalidad').textContent.trim();
+            document.getElementById('inputCalidadLabel').value = document.getElementById('dispCalidadLabel').textContent.trim();
+            var iconoActual = document.querySelector('#cardCalidad i:first-child').className;
+            document.getElementById('inputCalidadIcono').value = iconoActual;
+            actualizarPreviewIcono('calidad');
+        } else if (cual === 'atencion') {
+            document.getElementById('modalTitulo').textContent = 'Editar Ícono de Atención';
+            document.getElementById('camposAtencion').style.display = 'block';
+            var iconoActual = document.querySelector('#cardAtencion i:first-child').className;
+            document.getElementById('inputAtencionIcono').value = iconoActual;
+            actualizarPreviewIcono('atencion');
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    function actualizarPreviewIcono(tipo) {
+        if (tipo === 'calificacion') {
+            var val = document.getElementById('inputCalificacionIcono').value;
+            document.getElementById('previewCalificacionIcono').innerHTML = '<i class="' + val + '"></i>';
+        } else if (tipo === 'calidad') {
+            var val = document.getElementById('inputCalidadIcono').value;
+            document.getElementById('previewCalidadIcono').innerHTML = '<i class="' + val + '"></i>';
+        } else if (tipo === 'atencion') {
+            var val = document.getElementById('inputAtencionIcono').value;
+            document.getElementById('previewAtencionIcono').innerHTML = '<i class="' + val + '"></i>';
+        }
+    }
+
+    function cerrarEditStat() {
+        document.getElementById('modalEditStat').style.display = 'none';
+        statActual = null;
+    }
+
+    async function guardarEditStat() {
+        var btn = document.getElementById('btnGuardarStat');
+        var msg = document.getElementById('modalMsg');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+        msg.style.display = 'none';
+
+        var body = {};
+        if (statActual === 'calificacion') {
+            body.stat_calificacion = document.getElementById('inputCalificacion').value.trim();
+            body.stat_calificacion_icono = document.getElementById('inputCalificacionIcono').value.trim();
+        } else if (statActual === 'calidad') {
+            body.stat_calidad       = document.getElementById('inputCalidad').value.trim();
+            body.stat_calidad_label = document.getElementById('inputCalidadLabel').value.trim();
+            body.stat_calidad_icono = document.getElementById('inputCalidadIcono').value.trim();
+        } else if (statActual === 'atencion') {
+            body.stat_atencion_icono = document.getElementById('inputAtencionIcono').value.trim();
+        }
+
+        try {
+            var res = await fetch('/admin/config/stats', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            var data = await res.json();
+
+            if (data.success) {
+                if (statActual === 'calificacion') {
+                    document.getElementById('dispCalificacion').textContent = '★ ' + body.stat_calificacion;
+                    document.querySelector('#cardCalificacion i:first-child').className = body.stat_calificacion_icono;
+                } else if (statActual === 'calidad') {
+                    document.getElementById('dispCalidad').textContent      = body.stat_calidad;
+                    document.getElementById('dispCalidadLabel').textContent = body.stat_calidad_label;
+                    document.querySelector('#cardCalidad i:first-child').className = body.stat_calidad_icono;
+                } else if (statActual === 'atencion') {
+                    document.querySelector('#cardAtencion i:first-child').className = body.stat_atencion_icono;
+                }
+                msg.style.color   = 'var(--success, green)';
+                msg.textContent   = '✓ Guardado correctamente';
+                msg.style.display = 'block';
+                setTimeout(cerrarEditStat, 900);
+            } else {
+                throw new Error(data.error || 'Error al guardar');
+            }
+        } catch(e) {
+            msg.style.color   = 'var(--danger, red)';
+            msg.textContent   = e.message;
+            msg.style.display = 'block';
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Guardar';
+    }
+
+    document.getElementById('inputCalificacionIcono')?.addEventListener('input', function() {
+        actualizarPreviewIcono('calificacion');
+    });
+    document.getElementById('inputCalidadIcono')?.addEventListener('input', function() {
+        actualizarPreviewIcono('calidad');
+    });
+    document.getElementById('inputAtencionIcono')?.addEventListener('input', function() {
+        actualizarPreviewIcono('atencion');
+    });
+
+    document.getElementById('modalEditStat').addEventListener('click', function(e) {
+        if (e.target === this) cerrarEditStat();
+    });
+</script>
+<% } %>

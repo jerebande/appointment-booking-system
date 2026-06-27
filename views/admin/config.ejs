@@ -1,0 +1,424 @@
+
+
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3rem;">
+
+    <!-- Header -->
+    <div style="margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.4rem;">
+            <div style="
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 38px; height: 38px;
+                background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+                border-radius: 10px;
+            ">
+                <i class="fas fa-store" style="color: white; font-size: 1rem;"></i>
+            </div>
+            <h2 style="margin: 0; font-size: 1.6rem;">Datos del Negocio</h2>
+            <span style="background: rgba(194,122,46,0.15); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 0.25em 0.8em; border-radius: 50px;">ADMIN</span>
+        </div>
+        <p style="color: var(--gray); font-size: 0.9rem; margin: 0 0 0 50px;">Nombre, dirección, contacto, logo y estilo del negocio</p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
+    <% } %>
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div>
+    <% } %>
+
+    <!-- Tabs de navegación principal -->
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid rgba(194,122,46,0.15); overflow-x: auto;">
+        <a href="/admin/turnos" style="text-decoration: none; padding: 0.75rem 1.5rem; font-weight: 600; color: var(--gray); white-space: nowrap;">
+            <i class="fas fa-calendar"></i> Turnos
+        </a>
+        <a href="/admin/config" style="text-decoration: none; padding: 0.75rem 1.5rem; font-weight: 600; white-space: nowrap; color: var(--primary); border-bottom: 3px solid var(--primary);">
+            <i class="fas fa-store"></i> Datos del Negocio
+        </a>
+        <a href="/admin/horarios" style="text-decoration: none; padding: 0.75rem 1.5rem; font-weight: 600; color: var(--gray); white-space: nowrap;">
+            <i class="fas fa-clock"></i> Horarios
+        </a>
+    </div>
+
+    <!-- Selector de Industria/Tema -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3><i class="fas fa-palette"></i> Estilo del Negocio</h3>
+        </div>
+        <div class="card-body">
+            <div class="form-group">
+                <label><i class="fas fa-store"></i> Tipo de negocio / Industria</label>
+                <select id="industrySelect" style="width: 100%; padding: 0.75rem; border-radius: 10px; border: 2px solid #e9ecef;">
+                    <option value="barberia" <%= config.industry === 'barberia' ? 'selected' : '' %> data-icon="fas fa-cut">
+                        ✂️ Barbería / Peluquería
+                    </option>
+                    <option value="farmacia" <%= config.industry === 'farmacia' ? 'selected' : '' %> data-icon="fas fa-capsules">
+                        💊 Farmacia
+                    </option>
+                    <option value="clinica" <%= config.industry === 'clinica' ? 'selected' : '' %> data-icon="fas fa-hospital-user">
+                        🏥 Clínica / Consultorio médico
+                    </option>
+                    <option value="veterinaria" <%= config.industry === 'veterinaria' ? 'selected' : '' %> data-icon="fas fa-paw">
+                        🐾 Veterinaria
+                    </option>
+                    <option value="belleza" <%= config.industry === 'belleza' ? 'selected' : '' %> data-icon="fas fa-spa">
+                        💆‍♀️ Belleza y cuidado personal
+                    </option>
+                    <option value="educacion" <%= config.industry === 'educacion' ? 'selected' : '' %> data-icon="fas fa-chalkboard-user">
+                        📚 Educación / Academia
+                    </option>
+                    <option value="servicios_tecnicos" <%= config.industry === 'servicios_tecnicos' ? 'selected' : '' %> data-icon="fas fa-wrench">
+                        🔧 Servicios técnicos / Automotor
+                    </option>
+                    <option value="comercio" <%= config.industry === 'comercio' ? 'selected' : '' %> data-icon="fas fa-store">
+                        🛒 Comercio de alto flujo
+                    </option>
+                    <option value="fitness" <%= config.industry === 'fitness' ? 'selected' : '' %> data-icon="fas fa-dumbbell">
+                        💪 Gimnasio / Fitness / Deportes
+                    </option>
+                </select>
+                <small style="color: var(--gray);">Al cambiar el rubro, se actualizarán los colores e iconos de toda la interfaz.</small>
+                
+                <!-- Vista previa del tema -->
+                <div style="margin-top: 1.5rem;">
+                    <p style="font-size: 0.85rem; color: var(--gray); margin-bottom: 0.5rem;">Vista previa del tema:</p>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+                        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--light); padding: 0.5rem 1rem; border-radius: 10px;">
+                            <i id="previewIcon1" class="<%= config.industry_icons?.stats_icon_1 || 'fas fa-cut' %>" style="color: var(--primary); font-size: 1.2rem;"></i>
+                            <span style="font-size: 0.85rem;">Ícono principal</span>
+                        </div>
+                        <div style="width: 40px; height: 40px; background: var(--primary); border-radius: 8px;"></div>
+                        <div style="width: 40px; height: 40px; background: var(--primary-dark); border-radius: 8px;"></div>
+                        <div style="width: 40px; height: 40px; background: var(--primary-light); border-radius: 8px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="button" id="applyIndustryBtn" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                <i class="fas fa-sync-alt"></i> Aplicar Tema Seleccionado
+            </button>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem;">
+
+        <!-- Logo del Negocio -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-image"></i> Logo del Negocio</h3>
+            </div>
+            <div class="card-body">
+                <div style="margin-bottom: 1.5rem;">
+                    <p style="color: var(--gray); font-size: 0.85rem; margin-bottom: 1rem;">Logo actual en la barra de navegación:</p>
+                    <div id="navbarPreview" style="
+                        display: inline-flex; align-items: center; gap: 0.75rem;
+                        background: var(--light); border-radius: 12px;
+                        padding: 0.75rem 1.25rem;
+                        border: 1px solid rgba(194,122,46,0.15);
+                    ">
+                        <% if (config.logo) { %>
+                            <img id="previewNavLogo" src="<%= config.logo %>" alt="Logo" style="height: <%= config.logo_size || 42 %>px; width: auto; object-fit: contain; border-radius: 6px; transition: height 0.2s;">
+                        <% } else { %>
+                            <i class="<%= config.industry_icons?.nav_icon || 'fas fa-cut' %>" style="color: var(--primary); font-size: 1.4rem;"></i>
+                        <% } %>
+                        <span style="font-weight: 700; font-size: 1.1rem; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); -webkit-background-clip: text; background-clip: text; color: transparent;"><%= config.nombre %></span>
+                    </div>
+                </div>
+
+                <% if (config.logo) { %>
+                <div style="margin-bottom: 1.5rem; padding: 1.25rem; background: rgba(194,122,46,0.04); border-radius: 12px; border: 1px solid rgba(194,122,46,0.12);">
+                    <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <span><i class="fas fa-expand-alt" style="color: var(--primary);"></i> Tamaño del logo en el header</span>
+                        <span id="logoSizeLabel" style="font-weight: 700; color: var(--primary); font-size: 1rem;"><%= config.logo_size || 42 %>px</span>
+                    </label>
+                    <input type="range" id="logoSizeSlider"
+                        min="24" max="80" step="2"
+                        value="<%= config.logo_size || 42 %>"
+                        style="width: 100%; accent-color: var(--primary); cursor: pointer;"
+                        oninput="updateLogoSize(this.value)">
+                    <div style="display: flex; justify-content: space-between; margin-top: 0.4rem;">
+                        <span style="font-size: 0.75rem; color: var(--gray);">Pequeño (24px)</span>
+                        <span style="font-size: 0.75rem; color: var(--gray);">Grande (80px)</span>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                        <% [{label:'S', val:28},{label:'M', val:42},{label:'L', val:56},{label:'XL', val:72}].forEach(p => { %>
+                            <button type="button" onclick="updateLogoSize(<%= p.val %>); document.getElementById('logoSizeSlider').value=<%= p.val %>;"
+                                style="padding: 0.3rem 0.9rem; border-radius: 20px; border: 2px solid rgba(194,122,46,0.3); background: <%= (config.logo_size || 42) == p.val ? 'var(--primary)' : 'white' %>; color: <%= (config.logo_size || 42) == p.val ? 'white' : 'var(--dark)' %>; font-weight: 700; cursor: pointer; font-size: 0.82rem; transition: all 0.2s;" id="sizePreset-<%= p.val %>">
+                                <%= p.label %>
+                            </button>
+                        <% }) %>
+                    </div>
+                    <button type="button" onclick="guardarTamano()" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                        <i class="fas fa-save"></i> Guardar Tamaño
+                    </button>
+                    <p id="tamanoMsg" style="text-align:center; font-size:0.82rem; margin-top:0.5rem; display:none;"></p>
+                </div>
+                <% } %>
+
+                <form action="/admin/config/logo" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label><i class="fas fa-upload" style="color: var(--primary);"></i> Subir imagen de logo</label>
+                        <div id="dropZone" style="
+                            border: 2px dashed rgba(194,122,46,0.35);
+                            border-radius: 12px;
+                            padding: 1.5rem;
+                            text-align: center;
+                            cursor: pointer;
+                            transition: all 0.2s;
+                            background: rgba(194,122,46,0.03);
+                        " onclick="document.getElementById('logoInput').click()"
+                           ondragover="event.preventDefault(); this.style.borderColor='var(--primary)'; this.style.background='rgba(194,122,46,0.08)';"
+                           ondragleave="this.style.borderColor='rgba(194,122,46,0.35)'; this.style.background='rgba(194,122,46,0.03)';"
+                           ondrop="handleDrop(event)">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; display: block;"></i>
+                            <p style="margin: 0; color: var(--gray); font-size: 0.9rem;">Arrastrá o hacé clic para elegir una imagen</p>
+                            <p style="margin: 0.25rem 0 0; color: var(--gray); font-size: 0.78rem;">PNG, JPG, SVG — máximo 2MB</p>
+                            <div id="previewLogo" style="margin-top: 1rem; display: none;">
+                                <img id="previewImg" style="max-height: 60px; max-width: 200px; object-fit: contain; border-radius: 8px;">
+                                <p id="previewName" style="margin: 0.5rem 0 0; font-size: 0.82rem; color: var(--primary); font-weight: 600;"></p>
+                            </div>
+                        </div>
+                        <input type="file" name="logo" id="logoInput" accept="image/*" style="display: none;" onchange="previewLogoFn(this)">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> Guardar Logo
+                    </button>
+                </form>
+
+                <% if (config.logo) { %>
+                    <form action="/admin/config/logo/eliminar" method="POST" style="margin-top: 0.75rem;">
+                        <button type="submit" class="btn btn-danger" style="width: 100%;"
+                                onclick="return confirm('¿Eliminar el logo actual? Se mostrará el ícono por defecto.')">
+                            <i class="fas fa-trash"></i> Eliminar logo actual
+                        </button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Datos del Negocio -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-store"></i> Información del Negocio</h3>
+            </div>
+            <div class="card-body">
+                <form action="/admin/config/update" method="POST">
+                    <div class="form-group">
+                        <label><i class="fas fa-cut"></i> Nombre del negocio *</label>
+                        <input type="text" name="nombre" value="<%= config.nombre %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> Dirección</label>
+                        <input type="text" name="direccion" value="<%= config.direccion %>">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Teléfono</label>
+                        <input type="text" name="telefono" value="<%= config.telefono %>">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fab fa-whatsapp"></i> WhatsApp</label>
+                        <input type="text" name="whatsappNumber" value="<%= config.whatsappNumber %>" placeholder="549123456789">
+                        <small>Número para enviar mensajes de confirmación</small>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-hourglass-half"></i> Intervalo entre turnos (minutos)</label>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                            <% [10, 15, 20, 30, 45, 60].forEach(val => { %>
+                                <button type="button"
+                                    onclick="setIntervalo(<%= val %>)"
+                                    id="preset-<%= val %>"
+                                    style="padding: 0.4rem 0.9rem; border-radius: 20px; border: 2px solid rgba(194,122,46,0.3); background: <%= config.intervalo_minutos === val ? 'var(--primary)' : 'white' %>; color: <%= config.intervalo_minutos === val ? 'white' : 'var(--dark)' %>; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;">
+                                    <%= val %>min
+                                </button>
+                            <% }) %>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="number" name="intervalo_minutos" id="intervalo_minutos"
+                                value="<%= config.intervalo_minutos %>"
+                                min="5" max="120" step="5"
+                                style="width: 100px;"
+                                oninput="syncPresets(this.value)">
+                            <span style="color: var(--gray); font-size: 0.9rem;">minutos (mín. 5, máx. 120)</span>
+                        </div>
+                        <small>Define cada cuánto se pueden agendar turnos</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> Guardar Datos
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function updateLogoSize(val) {
+        val = parseInt(val);
+        document.getElementById('logoSizeLabel').textContent = val + 'px';
+        const img = document.getElementById('previewNavLogo');
+        if (img) img.style.height = val + 'px';
+
+        [28, 42, 56, 72].forEach(p => {
+            const btn = document.getElementById('sizePreset-' + p);
+            if (!btn) return;
+            if (p === val) {
+                btn.style.background = 'var(--primary)';
+                btn.style.color = 'white';
+                btn.style.borderColor = 'var(--primary)';
+            } else {
+                btn.style.background = 'white';
+                btn.style.color = 'var(--dark)';
+                btn.style.borderColor = 'rgba(194,122,46,0.3)';
+            }
+        });
+    }
+
+    async function guardarTamano() {
+        const val = document.getElementById('logoSizeSlider').value;
+        const msg = document.getElementById('tamanoMsg');
+        try {
+            const res = await fetch('/admin/config/logo-size', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ logo_size: parseInt(val) })
+            });
+            const data = await res.json();
+            msg.style.display = 'block';
+            if (data.success) {
+                msg.style.color = 'var(--success)';
+                msg.textContent = '✓ Tamaño guardado correctamente';
+            } else {
+                msg.style.color = 'var(--danger)';
+                msg.textContent = '✗ Error al guardar';
+            }
+        } catch(e) {
+            msg.style.display = 'block';
+            msg.style.color = 'var(--danger)';
+            msg.textContent = '✗ Error de conexión';
+        }
+        setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    }
+
+    function setIntervalo(val) {
+        document.getElementById('intervalo_minutos').value = val;
+        syncPresets(val);
+    }
+
+    function syncPresets(val) {
+        const v = parseInt(val);
+        [10, 15, 20, 30, 45, 60].forEach(p => {
+            const btn = document.getElementById('preset-' + p);
+            if (!btn) return;
+            if (p === v) {
+                btn.style.background = 'var(--primary)';
+                btn.style.color = 'white';
+                btn.style.borderColor = 'var(--primary)';
+            } else {
+                btn.style.background = 'white';
+                btn.style.color = 'var(--dark)';
+                btn.style.borderColor = 'rgba(194,122,46,0.3)';
+            }
+        });
+    }
+
+    function previewLogoFn(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('previewName').textContent = input.files[0].name;
+                document.getElementById('previewLogo').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function handleDrop(event) {
+        event.preventDefault();
+        const dt = event.dataTransfer;
+        const file = dt.files[0];
+        if (file && file.type.startsWith('image/')) {
+            const input = document.getElementById('logoInput');
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            input.files = dataTransfer.files;
+            previewLogoFn(input);
+        }
+        event.currentTarget.style.borderColor = 'rgba(194,122,46,0.35)';
+        event.currentTarget.style.background = 'rgba(194,122,46,0.03)';
+    }
+
+    // Selector de industria
+    const industrySelect = document.getElementById('industrySelect');
+    const applyBtn = document.getElementById('applyIndustryBtn');
+
+    const industryIconsMap = {
+        barberia: { icon1: 'fas fa-cut' },
+        farmacia: { icon1: 'fas fa-capsules' },
+        clinica: { icon1: 'fas fa-stethoscope' },
+        veterinaria: { icon1: 'fas fa-paw' },
+        belleza: { icon1: 'fas fa-spa' },
+        educacion: { icon1: 'fas fa-chalkboard-user' },
+        servicios_tecnicos: { icon1: 'fas fa-tools' },
+        comercio: { icon1: 'fas fa-shopping-cart' },
+        fitness: { icon1: 'fas fa-dumbbell' }
+    };
+
+    if (industrySelect) {
+        industrySelect.addEventListener('change', function() {
+            const industry = this.value;
+            const icons = industryIconsMap[industry] || industryIconsMap.barberia;
+            const previewIcon = document.getElementById('previewIcon1');
+            if (previewIcon) previewIcon.className = icons.icon1;
+        });
+    }
+
+    if (applyBtn) {
+        applyBtn.addEventListener('click', async function() {
+            const industry = industrySelect.value;
+            const originalText = applyBtn.innerHTML;
+            applyBtn.disabled = true;
+            applyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Aplicando tema...';
+            
+            try {
+                const res = await fetch('/admin/config/industry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ industry })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    mostrarMensaje('✓ Tema aplicado correctamente. Recargando...', 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1200);
+                } else {
+                    mostrarMensaje('✗ Error: ' + (data.error || 'No se pudo aplicar el tema'), 'error');
+                }
+            } catch(e) {
+                console.error('Error:', e);
+                mostrarMensaje('✗ Error de conexión al aplicar el tema', 'error');
+            } finally {
+                applyBtn.disabled = false;
+                applyBtn.innerHTML = originalText;
+            }
+        });
+    }
+
+    function mostrarMensaje(mensaje, tipo) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${tipo}`;
+        alertDiv.innerHTML = `<i class="fas ${tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${mensaje}`;
+        const container = document.querySelector('.container');
+        if (container) {
+            container.insertBefore(alertDiv, container.firstChild);
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideDown 0.3s reverse';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 3000);
+        }
+    }
+</script>
